@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Muse AI Full Agentic Guide — SSH via Tailscale &amp; Dedicated PC</title>
+  <meta name="description" content="Panduan interaktif menjadikan Muse AI sebagai Full Agentic Agent melalui koneksi SSH Tailscale dengan PC khusus dan hardening device." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">M⚡T</div>
+        <div>
+          <span class="brand-title">Muse AI Agentic Playbook</span>
+          <span class="brand-sub">SSH + Tailscale + Dedicated PC</span>
+        </div>
+      </div>
+
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="#overview">Arsitektur</a>
+        <a href="#dedicated-pc">PC Khusus</a>
+        <a href="#tutorial">Tutorial</a>
+        <a href="#critical-points">Poin Penting</a>
+        <a href="#generator">Generator Config</a>
+        <a href="#checklist">Checklist</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="progress-pill" title="Progres tutorial tersimpan otomatis">
+          <span id="headerProgressText">0/6 Langkah</span>
+        </div>
+        <button id="themeToggle" class="btn-icon" type="button" aria-label="Ubah tema terang atau gelap" title="Ubah tema">
+          <span id="themeIcon">☀️</span>
+        </button>
+        <button id="mobileMenuBtn" class="btn-icon mobile-only" type="button" aria-label="Buka menu navigasi" aria-expanded="false">
+          ☰
+        </button>
+      </div>
+    </div>
+    <div id="mobileNav" class="mobile-nav hidden">
+      <a href="#overview">Arsitektur</a>
+      <a href="#dedicated-pc">PC Khusus</a>
+      <a href="#tutorial">Tutorial Step-by-Step</a>
+      <a href="#critical-points">Poin-Poin Penting</a>
+      <a href="#generator">Generator Config</a>
+      <a href="#checklist">Checklist &amp; Kill-Switch</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="eyebrow">
+            <span class="pulse-dot"></span>
+            Zero-Trust Agentic Infrastructure Guide
+          </div>
+          <h1>Jadikan <span class="gradient-text">Muse AI</span> Sebagai Full Agentic Agent via SSH &amp; Tailscale</h1>
+          <p class="hero-desc">
+            Panduan lengkap mengubah Muse AI dari sekadar asisten chat menjadi agen otonom yang bisa mengeksekusi perintah terminal, mengelola container, dan menjalankan otomasi pada <strong>PC Khusus (Dedicated Device)</strong> tanpa membuka port publik di router.
+          </p>
+          <div class="hero-cta">
+            <a href="#tutorial" class="btn btn-primary">Mulai Tutorial 6 Langkah</a>
+            <a href="#generator" class="btn btn-secondary">Buka Generator Config</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-card">
+              <strong>0 Port Publik</strong>
+              <span>Terisolasi di WireGuard Tailnet</span>
+            </div>
+            <div class="stat-card">
+              <strong>100% Dedicated</strong>
+              <span>Terpisah dari data PC pribadi</span>
+            </div>
+            <div class="stat-card">
+              <strong>3-Lapis Kill-Switch</strong>
+              <span>Putus akses instan kapan saja</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-terminal" aria-label="Pratinjau arsitektur koneksi">
+          <div class="terminal-bar">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+            <span class="terminal-title">muse-agent@muse-box — tailnet (100.x.y.z)</span>
+          </div>
+          <pre class="terminal-body"><code><span class="t-muted"># 1. Muse AI bergabung ke Tailnet (Outbound-only)</span>
+<span class="t-cmd">$</span> tailscale status
+<span class="t-ok">100.84.12.5   muse-ai       meta-agent   linux   active</span>
+<span class="t-ok">100.102.44.9  muse-box      agent-pc     linux   idle</span>
+
+<span class="t-muted"># 2. Koneksi terenkripsi ke PC khusus (Non-root user)</span>
+<span class="t-cmd">$</span> ssh -i ~/.ssh/muse_ed25519 muse-agent@muse-box
+<span class="t-info">Welcome to Ubuntu 24.04 LTS (Dedicated Agent Node)</span>
+
+<span class="t-muted"># 3. Eksekusi agentic persisten di dalam tmux/sandbox</span>
+<span class="t-cmd">muse-agent@muse-box:~$</span> tmux new-session -d -s agent-job
+<span class="t-ok">[OK] Full agentic runtime siap dengan isolasi zero-trust.</span></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Architecture Interactive -->
+    <section id="overview" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">01 / ARSITEKTUR SISTEM</span>
+          <h2>Bagaimana Muse AI Menjadi Full Agentic Agent?</h2>
+          <p>Klik setiap komponen pada diagram di bawah untuk memahami cara kerja koneksi, batasan keamanan, dan setting device yang memengaruhinya.</p>
+        </div>
+
+        <div class="arch-wrapper">
+          <div class="arch-diagram" role="tablist" aria-label="Komponen Arsitektur">
+            <button class="arch-node active" data-node="muse" type="button" role="tab" aria-selected="true">
+              <span class="node-icon">🤖</span>
+              <span class="node-title">Muse AI Cloud</span>
+              <span class="node-sub">Otak Agent &amp; Planner</span>
+            </button>
+            <div class="arch-arrow" aria-hidden="true">──▶</div>
+            <button class="arch-node" data-node="tailscale" type="button" role="tab" aria-selected="false">
+              <span class="node-icon">🛡️</span>
+              <span class="node-title">Tailscale Mesh &amp; ACL</span>
+              <span class="node-sub">100.64.0.0/10 WireGuard</span>
+            </button>
+            <div class="arch-arrow" aria-hidden="true">──▶</div>
+            <button class="arch-node" data-node="ssh" type="button" role="tab" aria-selected="false">
+              <span class="node-icon">🔐</span>
+              <span class="node-title">Hardened SSH Gate</span>
+              <span class="node-sub">Key-Only &amp; Non-Root</span>
+            </button>
+            <div class="arch-arrow" aria-hidden="true">──▶</div>
+            <button class="arch-node" data-node="pc" type="button" role="tab" aria-selected="false">
+              <span class="node-icon">🖥️</span>
+              <span class="node-title">Dedicated Agent PC</span>
+              <span class="node-sub">Always-On Sandbox</span>
+            </button>
+          </div>
+
+          <div id="archDetailCard" class="arch-detail">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Why Dedicated PC -->
+    <section id="dedicated-pc" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">02 / PERANGKAT KHUSUS</span>
+          <h2>Mengapa Harus Menggunakan PC Khusus (Dedicated PC)?</h2>
+          <p>Memberikan akses SSH ke AI agent berarti AI dapat membaca, mengubah, dan mengeksekusi perintah langsung di sistem operasi. Jangan pernah mencampurnya dengan perangkat utama Anda.</p>
+        </div>
+
+        <div class="comparison-grid">
+          <article class="card danger-card">
+            <div class="card-badge badge-danger">TIDAK DISARANKAN</div>
+            <h3>Laptop / PC Kerja Pribadi</h3>
+            <ul class="check-list cross">
+              <li>Menyimpan password browser, sesi login email, mobile banking, dan file pribadi.</li>
+              <li>Risiko fatal jika terjadi salah perintah (<code>rm -rf</code>) atau <em>prompt injection</em>.</li>
+              <li>Sering masuk mode <em>Sleep / Hibernate</em> saat ditutup atau dibawa pergi, memutus tugas agent.</li>
+              <li>IP sering berpindah dan tercampur aplikasi harian yang memakai RAM/CPU besar.</li>
+              <li>Sulit melakukan reset/wipe total jika terjadi insiden konfigurasi.</li>
+            </ul>
+          </article>
+
+          <article class="card success-card">
+            <div class="card-badge badge-success">SANGAT DIREKOMENDASIKAN</div>
+            <h3>PC Khusus Agentic (Dedicated Node)</h3>
+            <ul class="check-list tick">
+              <li><strong>Blast Radius Terisolasi:</strong> Hanya berisi workspace project, Docker, dan tools agent.</li>
+              <li><strong>Always-On 24/7:</strong> BIOS &amp; OS disetel anti-sleep dan auto-boot saat listrik menyala lagi.</li>
+              <li><strong>User Terbatas:</strong> Tidak ada akun pribadi, tidak ada browser utama, tidak ada akses LAN sensitif.</li>
+              <li><strong>Hemat Daya &amp; Stabil:</strong> Bisa pakai Mini PC (Intel N100/N95), PC bekas, atau Raspberry Pi/STB Linux.</li>
+              <li><strong>Mudah Di-Snapshot &amp; Wipe:</strong> Jika error, cukup restore VM/snapshot atau install ulang OS tanpa kehilangan data pribadi.</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="hardware-specs">
+          <h3>Rekomendasi Spesifikasi Minimal PC Khusus</h3>
+          <div class="spec-cards">
+            <div class="spec-item">
+              <span class="spec-label">Perangkat Ideal</span>
+              <strong>Mini PC N100 / Thin Client / Laptop Bekas</strong>
+              <p>Konsumsi daya rendah (10–25W), senyap untuk nyala 24 jam nonstop.</p>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">CPU &amp; RAM</span>
+              <strong>4 Core / Min. 8 GB RAM (16 GB disarankan)</strong>
+              <p>Cukup untuk menjalankan Docker, compiler, Python/Node, dan proses background agent.</p>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Storage &amp; OS</span>
+              <strong>SSD 128 GB+ &amp; Ubuntu Server / Debian LTS</strong>
+              <p>Linux CLI (tanpa GUI berat) paling stabil untuk SSH headless dan systemd.</p>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">Koneksi &amp; Daya</span>
+              <strong>Kabel LAN Ethernet + Mini UPS / Smart Plug</strong>
+              <p>Ethernet lebih stabil dibanding Wi-Fi; UPS mencegah korupsi disk saat mati lampu.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Step-by-step Tutorial -->
+    <section id="tutorial" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">03 / TUTORIAL STEP-BY-STEP</span>
+          <h2>6 Langkah Setup Muse AI + Tailscale SSH</h2>
+          <p>Ikuti urutan langkah berikut pada PC khusus Anda. Tandai setiap langkah yang sudah selesai untuk melacak progres Anda.</p>
+        </div>
+
+        <div class="tutorial-progress-bar">
+          <div class="progress-track">
+            <div id="tutorialProgressFill" class="progress-fill" style="width: 0%;"></div>
+          </div>
+          <span id="tutorialProgressLabel">0% Selesai</span>
+        </div>
+
+        <div class="tutorial-layout">
+          <div class="step-nav" id="stepNav" role="tablist" aria-label="Daftar langkah tutorial">
+            <!-- Populated by JS -->
+          </div>
+          <div class="step-content" id="stepContent">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Critical Points -->
+    <section id="critical-points" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">04 / POIN-POIN KRUSIAL</span>
+          <h2>Hal Penting yang Wajib Diperhatikan</h2>
+          <p>Metode full agentic memberi kekuatan besar sekaligus risiko tinggi jika konfigurasi perangkat dan jaringan asal-asalan. Perhatikan 10 poin kritis ini.</p>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-pills" id="pointFilters">
+            <button class="filter-pill active" data-category="all" type="button">Semua (10)</button>
+            <button class="filter-pill" data-category="device" type="button">Device &amp; Hardware</button>
+            <button class="filter-pill" data-category="network" type="button">Tailscale &amp; Jaringan</button>
+            <button class="filter-pill" data-category="ssh" type="button">SSH &amp; OS</button>
+            <button class="filter-pill" data-category="security" type="button">Keamanan Agentic</button>
+          </div>
+          <input id="pointSearch" class="search-input" type="search" placeholder="Cari poin (mis. BIOS, ACL, sudo, injection)..." aria-label="Cari poin penting" />
+        </div>
+
+        <div id="pointsGrid" class="points-grid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Config & Command Generator -->
+    <section id="generator" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">05 / GENERATOR KONFIGURASI</span>
+          <h2>Generator Script &amp; Policy Tailscale Siap Pakai</h2>
+          <p>Sesuaikan parameter PC khusus Anda di bawah ini untuk menghasilkan script setup device, konfigurasi hardening SSH, Tailscale ACL, dan prompt awal Muse AI.</p>
+        </div>
+
+        <div class="generator-grid">
+          <form id="configForm" class="config-form">
+            <h3>Parameter PC Khusus Anda</h3>
+
+            <label class="form-field">
+              <span>Sistem Operasi Target</span>
+              <select id="cfgOs">
+                <option value="linux">Ubuntu / Debian Linux (Direkomendasikan)</option>
+                <option value="macos">macOS (Mac Mini Dedicated)</option>
+                <option value="windows">Windows 11 + OpenSSH / WSL2</option>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span>Hostname Tailscale PC Khusus</span>
+              <input id="cfgHostname" type="text" value="muse-box" placeholder="contoh: muse-box" />
+            </label>
+
+            <label class="form-field">
+              <span>Username Khusus (Non-Root)</span>
+              <input id="cfgUsername" type="text" value="muse-agent" placeholder="contoh: muse-agent" />
+            </label>
+
+            <label class="form-field">
+              <span>Metode Autentikasi SSH</span>
+              <select id="cfgAuthMode">
+                <option value="key">SSH Key Ed25519 + Disable Password (Ketat)</option>
+                <option value="tailscale-ssh">Tailscale SSH (Auth via Tailnet Identity)</option>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span>Isolasi Firewall UFW / Host</span>
+              <select id="cfgFirewall">
+                <option value="strict">Ketat — Hanya Izinkan Port 22 dari tailscale0</option>
+                <option value="lan">Moderat — Izinkan Tailscale + LAN Lokal</option>
+              </select>
+            </label>
+
+            <label class="form-field">
+              <span>Akses Container / Sandbox</span>
+              <select id="cfgDocker">
+                <option value="no">Tanpa Docker Group (Paling Aman)</option>
+                <option value="yes">Tambahkan ke Group Docker (Untuk Jalankan Container)</option>
+              </select>
+            </label>
+
+            <div class="form-note">
+              <strong>Tips:</strong> Jangan gunakan username <code>root</code> atau user utama admin pada kolom username. Selalu pisahkan workspace agent di <code>/home/&lt;username&gt;/workspace</code>.
+            </div>
+          </form>
+
+          <div class="output-panel">
+            <div class="output-tabs" role="tablist">
+              <button class="output-tab active" data-tab="setup" type="button">1. Script Setup Device</button>
+              <button class="output-tab" data-tab="sshd" type="button">2. Hardening SSH</button>
+              <button class="output-tab" data-tab="acl" type="button">3. Tailscale ACL (JSON)</button>
+              <button class="output-tab" data-tab="prompt" type="button">4. Prompt Muse AI</button>
+            </div>
+
+            <div class="code-box">
+              <div class="code-toolbar">
+                <span id="outputFilename" class="code-filename">setup-dedicated-pc.sh</span>
+                <div class="code-actions">
+                  <button id="copyOutputBtn" class="btn-small" type="button">Salin Kode</button>
+                  <button id="downloadOutputBtn" class="btn-small btn-outline" type="button">Unduh File</button>
+                </div>
+              </div>
+              <pre><code id="generatedCode"></code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Readiness Checklist & Kill Switch -->
+    <section id="checklist" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">06 / AUDIT KESIAPAN &amp; DARURAT</span>
+          <h2>Checklist Sebelum Mengaktifkan Full Agentic Mode</h2>
+          <p>Pastikan semua item di bawah terpenuhi sebelum membiarkan Muse AI bekerja otonom di PC khusus Anda.</p>
+        </div>
+
+        <div class="readiness-grid">
+          <div class="checklist-card">
+            <div class="readiness-header">
+              <div>
+                <h3>Audit Kesiapan Perangkat</h3>
+                <p id="readinessVerdict" class="verdict-text">Centang item yang sudah Anda terapkan</p>
+              </div>
+              <div class="score-ring">
+                <span id="readinessScore">0%</span>
+              </div>
+            </div>
+            <div id="readinessItems" class="readiness-items">
+              <!-- Populated by JS -->
+            </div>
+            <div class="checklist-footer">
+              <button id="resetChecklistBtn" class="btn-small btn-outline" type="button">Reset Checklist</button>
+            </div>
+          </div>
+
+          <div class="emergency-card">
+            <div class="card-badge badge-danger">PROSEDUR DARURAT</div>
+            <h3>Kill-Switch 3 Lapis (Putus Akses Instan)</h3>
+            <p class="muted-text">Jika Anda melihat perilaku agent mencurigakan, perintah loop tak terkendali, atau kesalahan prompt, jalankan salah satu atau ketiga langkah ini:</p>
+
+            <div class="kill-steps">
+              <div class="kill-step">
+                <span class="kill-num">1</span>
+                <div>
+                  <strong>Cabut Kunci SSH Agent</strong>
+                  <p>Hapus baris public key Muse dari <code>~/.ssh/authorized_keys</code> atau kunci akun user agent:</p>
+                  <code>sudo passwd -l muse-agent &amp;&amp; sudo pkill -u muse-agent</code>
+                </div>
+              </div>
+              <div class="kill-step">
+                <span class="kill-num">2</span>
+                <div>
+                  <strong>Hapus Node Muse di Tailscale Admin</strong>
+                  <p>Buka Tailscale Admin Console &rarr; <strong>Machines</strong> &rarr; pilih node <code>muse</code> &rarr; klik <strong>Remove / Revoke</strong>. Koneksi WireGuard terputus seketika.</p>
+                </div>
+              </div>
+              <div class="kill-step">
+                <span class="kill-num">3</span>
+                <div>
+                  <strong>Matikan Layanan di PC Khusus</strong>
+                  <p>Putus jaringan mesh dan SSH daemon langsung dari terminal lokal PC khusus:</p>
+                  <code>sudo tailscale down &amp;&amp; sudo systemctl stop ssh</code>
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-box">
+              <h4>Troubleshooting Cepat</h4>
+              <details>
+                <summary>Muse gagal SSH dengan error "Connection timed out"</summary>
+                <p>Cek apakah PC khusus masuk mode Sleep, pastikan kabel LAN/Wi-Fi tersambung, cek <code>sudo tailscale status</code>, dan pastikan Tailscale ACL mengizinkan port 22 dari tag Muse ke tag PC khusus.</p>
+              </details>
+              <details>
+                <summary>Proses agent terputus saat perintah berjalan lama</summary>
+                <p>Biasakan mengarahkan Muse menjalankan job panjang di dalam <code>tmux</code> atau <code>nohup</code>, serta set <code>ClientAliveInterval 60</code> di <code>/etc/ssh/sshd_config</code>.</p>
+              </details>
+              <details>
+                <summary>Prompt Muse AI ditolak oleh "Permission denied (publickey)"</summary>
+                <p>Pastikan permission folder <code>~/.ssh</code> adalah <code>700</code>, file <code>authorized_keys</code> adalah <code>600</code>, dan pemiliknya adalah user <code>muse-agent</code> (bukan <code>root</code>).</p>
+              </details>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Muse AI Agentic Playbook</strong>
+        <p>Panduan implementasi SSH via Tailscale pada PC Khusus — Dibuat untuk operasional agentic yang aman dan terisolasi.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#overview">Arsitektur</a>
+        <a href="#tutorial">Tutorial</a>
+        <a href="#critical-points">Poin Penting</a>
+        <a href="#generator">Generator</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
